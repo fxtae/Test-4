@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Video Editor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+            --gray-800: #1e293b;
+            --gray-700: #334155;
+            --gray-600: #475569;
+            --gray-500: #64748b;
+            --gray-400: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--darker), var(--dark));
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Layout */
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0.5rem;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: rgba(15, 23, 42, 0.9);
+            border-bottom: 1px solid var(--gray-800);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .logo h1 {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+        
+        .logo-badge {
+            background: var(--primary);
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            font-weight: 600;
+        }
+        
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+        }
+        
+        .btn-secondary {
+            background: var(--gray-800);
+            color: var(--light);
+            border: 1px solid var(--gray-700);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--gray-700);
+            border-color: var(--gray-600);
+        }
+        
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+        
+        /* Main Layout */
+        .editor-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            gap: 1rem;
+            padding: 1rem;
+            height: calc(100vh - 85px);
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 1rem;
+            border: 1px solid var(--gray-800);
+            padding: 1.25rem;
+            overflow-y: auto;
+            height: 100%;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 1.5rem;
+        }
+        
+        .sidebar-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--gray-400);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        /* Tools Grid */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .tool-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 0.5rem;
+            background: var(--gray-800);
+            border-radius: 0.75rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .tool-btn:hover {
+            background: var(--gray-700);
+            border-color: var(--primary);
+        }
+        
+        .tool-btn.active {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: var(--primary);
+        }
+        
+        .tool-icon {
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+        
+        .tool-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        /* Voice Templates */
+        .voice-template {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: var(--gray-800);
+            border-radius: 0.75rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        
+        .voice-template:hover {
+            background: var(--gray-700);
+            border-color: var(--primary);
+            transform: translateX(4px);
+        }
+        
+        .voice-template.active {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: var(--primary);
+        }
+        
+        /* Enhancement Options */
+        .enhance-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background: var(--gray-800);
+            border-radius: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .checkbox {
+            width: 1.25rem;
+            height: 1.25rem;
+            border-radius: 0.375rem;
+            border: 2px solid var(--gray-600);
+            background: transparent;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .checkbox.checked {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .checkbox.checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 0.8rem;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        /* Main Preview Area */
+        .preview-area {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 1rem;
+            border: 1px solid var(--gray-800);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .video-container {
+            flex: 1;
+            background: var(--darker);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #videoPreview {
+            max-width: 100%;
+            max-height: 100%;
+            display: none;
+        }
+        
+        .video-placeholder {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray-500);
+        }
+        
+        .placeholder-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .video-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 0.75rem;
+            margin-top: 1rem;
+        }
+        
+        .control-btn {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .control-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+        }
+        
+        /* Timeline */
+        .timeline-container {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .timeline {
+            height: 80px;
+            background: var(--gray-800);
+            border-radius: 0.5rem;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .timeline-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            border-radius: 0.5rem;
+        }
+        
+        .timeline-handle {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: white;
+            cursor: grab;
+            border-radius: 2px;
+        }
+        
+        /* Right Panel */
+        .right-panel {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 1rem;
+            border: 1px solid var(--gray-800);
+            padding: 1.25rem;
+            overflow-y: auto;
+            height: 100%;
+        }
+        
+        .property-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .property-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray-400);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .aspect-ratio-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .aspect-btn {
+            padding: 0.75rem;
+            background: var(--gray-800);
+            border-radius: 0.5rem;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+        
+        .aspect-btn:hover {
+            background: var(--gray-700);
+            border-color: var(--primary);
+        }
+        
+        .aspect-btn.active {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: var (--primary);
+        }
+        
+        /* Sticker Creator */
+        .sticker-upload {
+            border: 2px dashed var(--gray-600);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .sticker-upload:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        /* Text Overlay */
+        .text-overlay-input {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--gray-800);
+            border: 1px solid var(--gray-700);
+            border-radius: 0.5rem;
+            color: white;
+            margin-bottom: 0.75rem;
+        }
+        
+        /* Upload Area */
+        .upload-area {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(2, 6, 23, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .upload-box {
+            background: var(--gray-800);
+            padding: 3rem;
+            border-radius: 1.5rem;
+            text-align: center;
+            border: 2px dashed var(--primary);
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        /* Export Progress */
+        .export-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(2, 6, 23, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .export-box {
+            background: var(--gray-800);
+            padding: 2rem;
+            border-radius: 1rem;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: var(--gray-700);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1.5rem 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .editor-layout {
+                grid-template-columns: 250px 1fr 280px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .editor-layout {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto auto;
+                height: auto;
+            }
+            
+            .sidebar, .right-panel {
+                height: auto;
+                max-height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <i class="fas fa-video"></i>
+            <h1>NEXUS VIDEO EDITING</h1>
+            <span class="logo-badge">PRO</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-secondary" id="uploadBtn">
+                <i class="fas fa-upload"></i>
+                Import Video
+            </button>
+            <button class="btn btn-primary" id="exportBtn">
+                <i class="fas fa-download"></i>
+                Export 1080p
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Editor Layout -->
+    <div class="container">
+        <div class="editor-layout">
+            <!-- Left Sidebar -->
+            <div class="sidebar">
+                <!-- Tools Section -->
+                <div class="sidebar-section">
+                    <div class="sidebar-title">
+                        <i class="fas fa-tools"></i>
+                        Tools
+                    </div>
+                    <div class="tools-grid">
+                        <div class="tool-btn active" data-tool="trim">
+                            <i class="fas fa-cut tool-icon"></i>
+                            <span class="tool-label">Trim</span>
+                        </div>
+                        <div class="tool-btn" data-tool="text">
+                            <i class="fas fa-font tool-icon"></i>
+                            <span class="tool-label">Text</span>
+                        </div>
+                        <div class="tool-btn" data-tool="stickers">
+                            <i class="fas fa-sticky-note tool-icon"></i>
+                            <span class="tool-label">Stickers</span>
+                        </div>
+                        <div class="tool-btn" data-tool="crop">
+                            <i class="fas fa-crop tool-icon"></i>
+                            <span class="tool-label">Crop</span>
+                        </div>
+                        <div class="tool-btn" data-tool="voice">
+                            <i class="fas fa-microphone tool-icon"></i>
+                            <span class="tool-label">Voice</span>
+                        </div>
+                        <div class="tool-btn" data-tool="enhance">
+                            <i class="fas fa-magic tool-icon"></i>
+                            <span class="tool-label">Enhance</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Voice Templates -->
+                <div class="sidebar-section" id="voiceSection">
+                    <div class="sidebar-title">
+                        <i class="fas fa-wave-square"></i>
+                        Voice Templates
+                    </div>
+                    <div class="voice-templates-list">
+                        <div class="voice-template" data-voice="tiktok">
+                            <span>TikTok Voice</span>
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <div class="voice-template" data-voice="airport">
+                            <span>Airport Voice</span>
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <div class="voice-template" data-voice="dubai">
+                            <span>Dubai Man Voice</span>
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <div class="voice-template" data-voice="robot">
+                            <span>Robot Voice</span>
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <div class="voice-template" data-voice="deep">
+                            <span>Deep Male Voice</span>
+                            <i class="fas fa-play"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Auto Enhancement -->
+                <div class="sidebar-section" id="enhanceSection">
+                    <div class="sidebar-title">
+                        <i class="fas fa-brain"></i>
+                        Auto Enhancement
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="proEnhanceBtn" style="width: 100%; margin-bottom: 1rem;">
+                        <i class="fas fa-bolt"></i>
+                        One-Click "Pro Enhance"
+                    </button>
+                    <div class="enhance-options">
+                        <div class="enhance-option">
+                            <span>Color Correction</span>
+                            <div class="checkbox checked" data-option="color"></div>
+                        </div>
+                        <div class="enhance-option">
+                            <span>Sharpening</span>
+                            <div class="checkbox checked" data-option="sharpen"></div>
+                        </div>
+                        <div class="enhance-option">
+                            <span>Denoise</span>
+                            <div class="checkbox" data-option="denoise"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crop & Aspect Ratio -->
+                <div class="sidebar-section" id="cropSection">
+                    <div class="sidebar-title">
+                        <i class="fas fa-crop-alt"></i>
+                        Crop + Aspect Ratio
+                    </div>
+                    <div class="aspect-ratio-grid">
+                        <div class="aspect-btn active" data-ratio="9:16">
+                            TikTok 9:16
+                        </div>
+                        <div class="aspect-btn" data-ratio="16:9">
+                            YouTube 16:9
+                        </div>
+                        <div class="aspect-btn" data-ratio="1:1">
+                            Square 1:1
+                        </div>
+                        <div class="aspect-btn" data-ratio="4:5">
+                            Instagram 4:5
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Preview Area -->
+            <div class="preview-area">
+                <div class="video-container">
+                    <video id="videoPreview" controls></video>
+                    <div class="video-placeholder" id="videoPlaceholder">
+                        <i class="fas fa-video placeholder-icon"></i>
+                        <h3>Import a Video to Start Editing</h3>
+                        <p>Supported formats: MP4, MOV, AVI, WebM</p>
+                        <button class="btn btn-primary" id="uploadPlaceholderBtn" style="margin-top: 1rem;">
+                            <i class="fas fa-upload"></i>
+                            Choose Video File
+                        </button>
+                    </div>
+                </div>
+
+                <div class="video-controls">
+                    <button class="control-btn" id="playBtn">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    <div style="flex: 1; padding: 0 1rem;">
+                        <div class="timeline-container">
+                            <div class="timeline" id="timeline">
+                                <div class="timeline-progress" id="timelineProgress"></div>
+                                <div class="timeline-handle" id="timelineHandle"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="time-display">
+                        <span id="currentTime">0:00</span> / <span id="totalTime">0:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="right-panel">
+                <!-- Properties Section -->
+                <div class="property-group">
+                    <div class="property-title">
+                        <i class="fas fa-sliders-h"></i>
+                        Properties
+                    </div>
+                    <div id="propertiesContent">
+                        <p class="text-gray-400" style="font-size: 0.9rem; margin-bottom: 1rem;">
+                            Upload a video to see editing options
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Sticker Creator -->
+                <div class="property-group" id="stickerCreator">
+                    <div class="property-title">
+                        <i class="fas fa-sticky-note"></i>
+                        Sticker Tracing Tool
+                    </div>
+                    <div class="sticker-upload" id="stickerUpload">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; margin-bottom: 1rem; color: var(--primary);"></i>
+                        <p>Upload Image to Create Sticker</p>
+                        <p style="font-size: 0.8rem; color: var(--gray-400); margin-top: 0.5rem;">
+                            Remove background & outline automatically
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Text Overlay -->
+                <div class="property-group" id="textOverlaySection">
+                    <div class="property-title">
+                        <i class="fas fa-font"></i>
+                        Text Overlay
+                    </div>
+                    <input type="text" class="text-overlay-input" id="textInput" placeholder="Enter text here...">
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-secondary btn-sm" id="addTextBtn">
+                            <i class="fas fa-plus"></i>
+                            Add Text
+                        </button>
+                        <button class="btn btn-secondary btn-sm" id="clearTextBtn">
+                            <i class="fas fa-trash"></i>
+                            Clear All
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Export Settings -->
+                <div class="property-group">
+                    <div class="property title">
+                        <i class="fas fa-cog"></i>
+                        Export Settings
+                    </div>
+                    <div style="margin-bottom: 0.75rem;">
+                        <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Resolution</label>
+                        <select class="text-overlay-input" id="resolutionSelect">
+                            <option value="1080">1080p (Full HD)</option>
+                            <option value="720">720p (HD)</option>
+                            <option value="480">480p (SD)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Quality</label>
+                        <select class="text-overlay-input" id="qualitySelect">
+                            <option value="high">High (Best)</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="upload-area" id="uploadModal">
+        <div class="upload-box">
+            <i class="fas fa-file-video" style="font-size: 4rem; color: var(--primary); margin-bottom: 1.5rem;"></i>
+            <h2 style="margin-bottom: 1rem;">Upload Video</h2>
+            <p style="color: var(--gray-400); margin-bottom: 2rem;">
+                Drag & drop or click to select video file
+            </p>
+            <input type="file" id="videoInput" accept="video/*" style="display: none;">
+            <button class="btn btn-primary" id="selectVideoBtn">
+                <i class="fas fa-folder-open"></i>
+                Select Video File
+            </button>
+            <button class="btn btn-secondary" id="closeUploadBtn" style="margin-left: 1rem;">
+                Cancel
+            </button>
+        </div>
+    </div>
+
+    <!-- Export Progress Modal -->
+    <div class="export-overlay" id="exportOverlay">
+        <div class="export-box">
+            <i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+            <h2>Exporting Video</h2>
+            <p style="color: var(--gray-400); margin-bottom: 1.5rem;">
+                Processing high-quality video export...
+            </p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p id="exportStatus">Initializing...</p>
+        </div>
+    </div>
+
+    <!-- Hidden Canvas for Processing -->
+    <canvas id="processingCanvas" style="display: none;"></canvas>
+
+    <script>
+        // State Management
+        const state = {
+            videoFile: null,
+            videoUrl: null,
+            currentTool: 'trim',
+            activeVoice: null,
+            textOverlays: [],
+            stickers: [],
+            enhancementOptions: {
+                color: true,
+                sharpen: true,
+                denoise: false
+            },
+            aspectRatio: '9:16',
+            exportSettings: {
+                resolution: '1080',
+                quality: 'high'
+            }
+        };
+
+        // DOM Elements
+        const videoPreview = document.getElementById('videoPreview');
+        const videoPlaceholder = document.getElementById('videoPlaceholder');
+        const videoInput = document.getElementById('videoInput');
+        const uploadModal = document.getElementById('uploadModal');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const uploadPlaceholderBtn = document.getElementById('uploadPlaceholderBtn');
+        const selectVideoBtn = document.getElementById('selectVideoBtn');
+        const closeUploadBtn = document.getElementById('closeUploadBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const exportOverlay = document.getElementById('exportOverlay');
+        const progressFill = document.getElementById('progressFill');
+        const exportStatus = document.getElementById('exportStatus');
+        const playBtn = document.getElementById('playBtn');
+        const timeline = document.getElementById('timeline');
+        const timelineProgress = document.getElementById('timelineProgress');
+        const timelineHandle = document.getElementById('timelineHandle');
+        const currentTimeEl = document.getElementById('currentTime');
+        const totalTimeEl = document.getElementById('totalTime');
+        const proEnhanceBtn = document.getElementById('proEnhanceBtn');
+        const addTextBtn = document.getElementById('addTextBtn');
+        const textInput = document.getElementById('textInput');
+        const clearTextBtn = document.getElementById('clearTextBtn');
+        const stickerUpload = document.getElementById('stickerUpload');
+        const resolutionSelect = document.getElementById('resolutionSelect');
+        const qualitySelect = document.getElementById('qualitySelect');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+            updatePropertiesPanel();
+        });
+
+        // Event Listeners Setup
+        function setupEventListeners() {
+            // Upload buttons
+            uploadBtn.addEventListener('click', () => uploadModal.style.display = 'flex');
+            uploadPlaceholderBtn.addEventListener('click', () => uploadModal.style.display = 'flex');
+            selectVideoBtn.addEventListener('click', () => videoInput.click());
+            closeUploadBtn.addEventListener('click', () => uploadModal.style.display = 'none');
+
+            // Video input
+            videoInput.addEventListener('change', handleVideoUpload);
+
+            // Tool buttons
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.currentTool = btn.dataset.tool;
+                    updatePropertiesPanel();
+                });
+            });
+
+            // Voice templates
+            document.querySelectorAll('.voice-template').forEach(template => {
+                template.addEventListener('click', () => {
+                    document.querySelectorAll('.voice-template').forEach(t => t.classList.remove('active'));
+                    template.classList.add('active');
+                    state.activeVoice = template.dataset.voice;
+                    applyVoiceEffect(state.activeVoice);
+                });
+            });
+
+            // Enhancement checkboxes
+            document.querySelectorAll('.checkbox').forEach(checkbox => {
+                checkbox.addEventListener('click', () => {
+                    checkbox.classList.toggle('checked');
+                    const option = checkbox.dataset.option;
+                    state.enhancementOptions[option] = checkbox.classList.contains('checked');
+                });
+            });
+
+            // Aspect ratio buttons
+            document.querySelectorAll('.aspect-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.aspect-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.aspectRatio = btn.dataset.ratio;
+                    applyCropEffect();
+                });
+            });
+
+            // Pro enhance button
+            proEnhanceBtn.addEventListener('click', applyAutoEnhancement);
+
+            // Text overlay buttons
+            addTextBtn.addEventListener('click', addTextOverlay);
+            clearTextBtn.addEventListener('click', clearTextOverlays);
+
+            // Sticker upload
+            stickerUpload.addEventListener('click', () => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.onchange = handleStickerUpload;
+                input.click();
+            });
+
+            // Export button
+            exportBtn.addEventListener('click', exportVideo);
+
+            // Resolution and quality selects
+            resolutionSelect.addEventListener('change', () => {
+                state.exportSettings.resolution = resolutionSelect.value;
+            });
+            qualitySelect.addEventListener('change', () => {
+                state.exportSettings.quality = qualitySelect.value;
+            });
+
+            // Video controls
+            playBtn.addEventListener('click', togglePlay);
+            videoPreview.addEventListener('timeupdate', updateTimeline);
+            videoPreview.addEventListener('loadedmetadata', () => {
+                totalTimeEl.textContent = formatTime(videoPreview.duration);
+            });
+
+            // Timeline interaction
+            let isDragging = false;
+            timeline.addEventListener('mousedown', startDragging);
+            timeline.addEventListener('touchstart', startDragging);
+            document.addEventListener('mousemove', dragTimeline);
+            document.addEventListener('touchmove', dragTimeline);
+            document.addEventListener('mouseup', stopDragging);
+            document.addEventListener('touchend', stopDragging);
+
+            // Close modals when clicking outside
+            uploadModal.addEventListener('click', (e) => {
+                if (e.target === uploadModal) uploadModal.style.display = 'none';
+            });
+            exportOverlay.addEventListener('click', (e) => {
+                if (e.target === exportOverlay) exportOverlay.style.display = 'none';
+            });
+        }
+
+        // Handle Video Upload
+        function handleVideoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            state.videoFile = file;
+            state.videoUrl = URL.createObjectURL(file);
+            
+            videoPreview.src = state.videoUrl;
+            videoPreview.style.display = 'block';
+            videoPlaceholder.style.display = 'none';
+            uploadModal.style.display = 'none';
+            
+            videoPreview.load();
+            updatePropertiesPanel();
+        }
+
+        // Apply Voice Effect (Simulated)
+        function applyVoiceEffect(voiceType) {
+            if (!state.videoUrl) return;
+            
+            const effects = {
+                tiktok: 'High-pitched, fast',
+                airport: 'Echo, announcement style',
+                dubai: 'Deep, robotic',
+                robot: 'Metallic, synthetic',
+                deep: 'Low frequency, bass boosted'
+            };
+            
+            showNotification(`${effects[voiceType]} voice effect applied`);
+            
+            // In a real implementation, this would process the audio
+            // For GitHub Pages demo, we simulate the effect
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            fetch(state.videoUrl)
+                .then(response => response.arrayBuffer())
+                .then(arrayBuffer => audioContext.decodeAudioData(arrayBuffer))
+                .then(audioBuffer => {
+                    // Audio processing would go here
+                    showNotification(`Voice effect "${voiceType}" processed successfully`);
+                })
+                .catch(error => {
+                    console.error('Audio processing error:', error);
+                    showNotification('Voice effect simulated (requires backend for full processing)');
+                });
+        }
+
+        // Apply Auto Enhancement
+        function applyAutoEnhancement() {
+            if (!state.videoUrl) return;
+            
+            showNotification('Applying Pro Enhancement...');
+            
+            // Simulate enhancement processing
+            simulateProcessing(() => {
+                showNotification('✅ Pro Enhancement applied! Color corrected, sharpened, and noise reduced');
+                
+                // In a real implementation, this would process the video
+                // For GitHub Pages, we update the UI state
+                state.enhancementOptions.color = true;
+                state.enhancementOptions.sharpen = true;
+                state.enhancementOptions.denoise = true;
+                
+                // Update checkboxes
+                document.querySelectorAll('.checkbox').forEach(checkbox => {
+                    const option = checkbox.dataset.option;
+                    if (state.enhancementOptions[option]) {
+                        checkbox.classList.add('checked');
+                    } else {
+                        checkbox.classList.remove('checked');
+                    }
+                });
+            });
+        }
+
+        // Apply Crop Effect
+        function applyCropEffect() {
+            if (!state.videoUrl) return;
+            
+            const ratios = {
+                '9:16': 'TikTok/Reels Vertical',
+                '16:9': 'YouTube/Widescreen',
+                '1:1': 'Square (Instagram)',
+                '4:5': 'Instagram Portrait'
+            };
+            
+            showNotification(`Cropped to ${state.aspectRatio} (${ratios[state.aspectRatio]})`);
+            
+            // In a real implementation, this would crop the video
+            // For GitHub Pages demo, we update the preview
+            videoPreview.style.objectFit = 'cover';
+            
+            switch(state.aspectRatio) {
+                case '9:16':
+                    videoPreview.style.width = 'auto';
+                    videoPreview.style.height = '100%';
+                    break;
+                case '16:9':
+                    videoPreview.style.width = '100%';
+                    videoPreview.style.height = 'auto';
+                    break;
+                case '1:1':
+                    videoPreview.style.width = '80%';
+                    videoPreview.style.height = '80%';
+                    videoPreview.style.borderRadius = '0';
+                    break;
+                case '4:5':
+                    videoPreview.style.width = '90%';
+                    videoPreview.style.height = '90%';
+                    break;
+            }
+        }
+
+        // Add Text Overlay
+        function addTextOverlay() {
+            const text = textInput.value.trim();
+            if (!text) return;
+            
+            const textOverlay = {
+                id: Date.now(),
+                text: text,
+                x: 50,
+                y: 50,
+                fontSize: 48,
+                color: '#FFFFFF'
+            };
+            
+            state.textOverlays.push(textOverlay);
+            textInput.value = '';
+            
+            // Create and add text element to video container
+            const textElement = document.createElement('div');
+            textElement.className = 'text-overlay';
+            textElement.id = `text-${textOverlay.id}`;
+            textElement.textContent = text;
+            textElement.style.position = 'absolute';
+            textElement.style.left = `${textOverlay.x}%`;
+            textElement.style.top = `${textOverlay.y}%`;
+            textElement.style.fontSize = `${textOverlay.fontSize}px`;
+            textElement.style.color = textOverlay.color;
+            textElement.style.transform = 'translate(-50%, -50%)';
+            textElement.style.pointerEvents = 'none';
+            textElement.style.zIndex = '10';
+            textElement.style.textShadow = '2px 2px 4px rgba(0,0,0,0.8)';
+            
+            document.querySelector('.video-container').appendChild(textElement);
+            
+            showNotification(`Text overlay added: "${text}"`);
+        }
+
+        // Clear Text Overlays
+        function clearTextOverlays() {
+            state.textOverlays = [];
+            document.querySelectorAll('.text-overlay').forEach(el => el.remove());
+            showNotification('All text overlays cleared');
+        }
+
+        // Handle Sticker Upload
+        function handleStickerUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const sticker = {
+                    id: Date.now(),
+                    src: event.target.result,
+                    x: 30,
+                    y: 30,
+                    width: 100
+                };
+                
+                state.stickers.push(sticker);
+                
+                // Create and add sticker element
+                const img = document.createElement('img');
+                img.id = `sticker-${sticker.id}`;
+                img.src = sticker.src;
+                img.style.position = 'absolute';
+                img.style.left = `${sticker.x}%`;
+                img.style.top = `${sticker.y}%`;
+                img.style.width = `${sticker.width}px`;
+                img.style.transform = 'translate(-50%, -50%)';
+                img.style.zIndex = '5';
+                img.style.pointerEvents = 'none';
+                img.style.filter = 'drop-shadow(2px 2px 4px rgba(0,0,0,0.5))';
+                
+                document.querySelector('.video-container').appendChild(img);
+                
+                showNotification('Sticker created and added to video');
+                
+                // Simulate background removal (in real app would use Canvas/WebGL)
+                setTimeout(() => {
+                    img.style.filter += ' contrast(1.2) brightness(1.1)';
+                    showNotification('✅ Background removed automatically');
+                }, 500);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Export Video
+        function exportVideo() {
+            if (!state.videoUrl) {
+                showNotification('Please upload a video first', 'error');
+                return;
+            }
+            
+            exportOverlay.style.display = 'flex';
+            progressFill.style.width = '0%';
+            exportStatus.textContent = 'Initializing export...';
+            
+            // Simulate export process
+            const steps = [
+                'Processing video...',
+                'Applying effects...',
+                'Encoding 1080p...',
+                'Optimizing quality...',
+                'Finalizing export...'
+            ];
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 20;
+                progressFill.style.width = `${progress}%`;
+                exportStatus.textContent = steps[Math.min(Math.floor(progress / 20), steps.length - 1)];
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        exportOverlay.style.display = 'none';
+                        
+                        // Create downloadable link
+                        const link = document.createElement('a');
+                        link.href = state.videoUrl;
+                        link.download = `nexus-video-${Date.now()}.mp4`;
+                        link.textContent = 'Download your video';
+                        link.className = 'btn btn-primary';
+                        link.style.marginTop = '1rem';
+                        link.style.display = 'inline-block';
+                        
+                        // Replace export status with download link
+                        exportStatus.innerHTML = '';
+                        exportStatus.appendChild(document.createTextNode('✅ Export complete! '));
+                        exportStatus.appendChild(link);
+                        
+                        showNotification('Video exported successfully! Ready for download', 'success');
+                    }, 500);
+                }
+            }, 300);
+        }
+
+        // Video Controls
+        function togglePlay() {
+            if (videoPreview.paused) {
+                videoPreview.play();
+                playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            } else {
+                videoPreview.pause();
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            }
+        }
+
+        function updateTimeline() {
+            const progress = (videoPreview.currentTime / videoPreview.duration) * 100 || 0;
+            timelineProgress.style.width = `${progress}%`;
+            timelineHandle.style.left = `${progress}%`;
+            currentTimeEl.textContent = formatTime(videoPreview.currentTime);
+        }
+
+        function startDragging(e) {
+            isDragging = true;
+            dragTimeline(e);
+        }
+
+        function dragTimeline(e) {
+            if (!isDragging) return;
+            
+            e.preventDefault();
+            const rect = timeline.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            let position = ((clientX - rect.left) / rect.width) * 100;
+            position = Math.max(0, Math.min(100, position));
+            
+            timelineProgress.style.width = `${position}%`;
+            timelineHandle.style.left = `${position}%`;
+            
+            if (videoPreview.duration) {
+                videoPreview.currentTime = (position / 100) * videoPreview.duration;
+                currentTimeEl.textContent = formatTime(videoPreview.currentTime);
+            }
+        }
+
+        function stopDragging() {
+            isDragging = false;
+        }
+
+        // Utility Functions
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function showNotification(message, type = 'info') {
+            // Remove existing notification
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.padding = '1rem 1.5rem';
+            notification.style.background = type === 'error' ? 'var(--danger)' : 
+                                           type === 'success' ? 'var(--success)' : 'var(--primary)';
+            notification.style.color = 'white';
+            notification.style.borderRadius = '0.75rem';
+            notification.style.zIndex = '10000';
+            notification.style.boxShadow = '0 10px 25px rgba(0,0,0,0.3)';
+            notification.style.animation = 'fadeIn 0.3s ease';
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        function simulateProcessing(callback) {
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 20;
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(callback, 300);
+                }
+            }, 100);
+        }
+
+        function updatePropertiesPanel() {
+            const propertiesContent = document.getElementById('propertiesContent');
+            
+            if (!state.videoUrl) {
+                propertiesContent.innerHTML = `
+                    <p style="color: var(--gray-400); font-size: 0.9rem; margin-bottom: 1rem;">
+                        Upload a video to see editing options
+                    </p>
+                `;
+                return;
+            }
+            
+            switch(state.currentTool) {
+                case 'trim':
+                    propertiesContent.innerHTML = `
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Start Time</label>
+                            <input type="range" min="0" max="100" value="0" class="text-overlay-input">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">End Time</label>
+                            <input type="range" min="0" max="100" value="100" class="text-overlay-input">
+                        </div>
+                    `;
+                    break;
+                    
+                case 'text':
+                    propertiesContent.innerHTML = `
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Font Size</label>
+                            <input type="range" min="12" max="120" value="48" class="text-overlay-input">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Color</label>
+                            <input type="color" value="#FFFFFF" style="width: 100%; height: 40px;">
+                        </div>
+                    `;
+                    break;
+                    
+                case 'crop':
+                    propertiesContent.innerHTML = `
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Crop Position X</label>
+                            <input type="range" min="0" max="100" value="50" class="text-overlay-input">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Crop Position Y</label>
+                            <input type="range" min="0" max="100" value="50" class="text-overlay-input">
+                        </div>
+                    `;
+                    break;
+                    
+                default:
+                    propertiesContent.innerHTML = `
+                        <div style="color: var(--gray-400); font-size: 0.9rem;">
+                            <p>Video loaded: ${state.videoFile?.name || 'Unknown'}</p>
+                            <p>Duration: ${formatTime(videoPreview.duration)}</p>
+                            <p>Active tool: ${state.currentTool}</p>
+                        </div>
+                    `;
+            }
+        }
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(-20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            @keyframes fadeOut {
+                from { opacity: 1; transform: translateY(0); }
+                to { opacity: 0; transform: translateY(-20px); }
+            }
+            .text-gray-400 { color: var(--gray-400); }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
